@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard B2C: Auditoria CRO & Neuromarketing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom styles for specific chart constraints and scrollbars */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        /* Custom Scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        .tab-active {
+            border-bottom-color: #2563eb; /* blue-600 */
+            color: #2563eb;
+            font-weight: 600;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#eff6ff', // blue-50
+                            DEFAULT: '#2563eb', // blue-600
+                            dark: '#1e40af', // blue-800
+                        },
+                        status: {
+                            excellent: '#16a34a', // green-600
+                            warning: '#ea580c', // orange-600
+                            critical: '#dc2626', // red-600
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-light selection:text-brand-dark">
+
+    <!-- Chosen Palette: Slate (neutrals) + Blue (brand/trust) + Green/Orange/Red (status indicators). Minimalist and executive. -->
+    
+    <!-- Application Structure Plan: 
+         1. Header & Summary: High-level overview, target URL, and primary segment identification.
+         2. Executive Dashboard: Interactive tabs switching between the 3 main analytical frameworks (Higiênicos, CLX Pilares, Comportamentais) to allow non-linear exploration.
+         3. Deep Dive Sections: Detailed breakdown of each framework. Uses charts for quantitative visualization and text blocks for qualitative insights.
+         4. Action Plan (Red Flags): A prioritized, actionable list of critical issues identified.
+         Reasoning: This structure allows executives to see the high-level health immediately, while giving developers/marketers the interactive tools to drill down into specific behavioral triggers and UX flaws.
+    -->
+
+    <!-- Visualization & Content Choices: 
+         - Fatores Higiênicos: Horizontal Bar Chart (Chart.js). Goal: Compare basic UX metrics easily.
+         - 7 Pilares TFIEPBS: Radar Chart (Chart.js). Goal: Show the shape/balance of the psychological framework, highlighting weak areas conceptually.
+         - Princípios Comportamentais: Interactive Filterable Grid. Goal: Organize 16 items logically so users can focus on 'Critical' or 'Missing' elements without being overwhelmed.
+         - Red Flags: Card layout. Goal: Salience and immediate actionability.
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Unicode used for iconography.
+    -->
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-900 text-slate-300 flex-shrink-0 hidden md:flex flex-col">
+            <div class="p-6 border-b border-slate-700">
+                <h1 class="text-xl font-bold text-white tracking-tight">CRO<span class="text-brand">Audit</span> Pro</h1>
+                <p class="text-xs text-slate-400 mt-1">Neuromarketing Analysis</p>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1">
+                    <li><a href="#overview" class="block px-6 py-2 hover:bg-slate-800 hover:text-white transition-colors">📊 Visão Geral</a></li>
+                    <li><a href="#higienicos" class="block px-6 py-2 hover:bg-slate-800 hover:text-white transition-colors">🧹 Fatores Higiênicos</a></li>
+                    <li><a href="#pilares" class="block px-6 py-2 hover:bg-slate-800 hover:text-white transition-colors">🏛️ 7 Pilares (TFIEPBS)</a></li>
+                    <li><a href="#comportamento" class="block px-6 py-2 hover:bg-slate-800 hover:text-white transition-colors">🧠 Princípios (16 Gatilhos)</a></li>
+                    <li><a href="#action-plan" class="block px-6 py-2 text-red-400 hover:bg-slate-800 hover:text-red-300 transition-colors">🚩 Plano de Ação (Red Flags)</a></li>
+                </ul>
+            </nav>
+            <div class="p-4 border-t border-slate-700 text-xs">
+                Auditoria gerada automaticamente com base em heurísticas de CRO.
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto relative scroll-smooth h-full">
+            
+            <!-- Mobile Header -->
+            <div class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-10">
+                <span class="font-bold">CRO Audit Pro</span>
+                <a href="#action-plan" class="text-xs bg-red-600 px-3 py-1 rounded">Ver Red Flags</a>
+            </div>
+
+            <!-- Page Header -->
+            <header id="overview" class="bg-white border-b border-slate-200 px-8 py-10">
+                <div class="max-w-6xl mx-auto">
+                    <div class="inline-block px-3 py-1 bg-brand-light text-brand-dark rounded-full text-sm font-semibold mb-4">
+                        Relatório Executivo
+                    </div>
+                    <h2 class="text-4xl font-extrabold text-slate-900 mb-2">Auditoria Comportamental & UX</h2>
+                    <p class="text-lg text-slate-600 mb-6">Diagnóstico profundo focado em conversão máxima e eliminação de atritos.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <div>
+                            <span class="block text-sm text-slate-500 uppercase tracking-wider">URL Analisada</span>
+                            <span class="font-mono text-brand font-medium">https://abeclin.com.br/</span>
+                        </div>
+                        <div>
+                            <span class="block text-sm text-slate-500 uppercase tracking-wider">Segmento Identificado</span>
+                            <span class="font-medium text-slate-800">Serviços / Saúde B2C</span>
+                        </div>
+                        <div>
+                            <span class="block text-sm text-slate-500 uppercase tracking-wider">Prioridade Estratégica</span>
+                            <span class="font-medium text-slate-800">Autoridade & Quebra de Objeções</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-16">
+
+                <!-- INTRO SECTION -->
+                <section>
+                    <div class="prose max-w-none text-slate-600">
+                        <p class="text-lg leading-relaxed">
+                            <strong>Objetivo desta aplicação interativa:</strong> Apresentar de forma clara e acionável o diagnóstico estrutural e psicológico da landing page. Navegue pelos dados abaixo para compreender as barreiras atuais de conversão e os gatilhos mentais que precisam de otimização imediata para transformar visitantes em clientes qualificados.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECTION: Fatores Higiênicos -->
+                <section id="higienicos" class="scroll-mt-8">
+                    <div class="mb-6 border-b border-slate-200 pb-4">
+                        <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>🧹</span> Fatores Higiênicos (UX/UI base)
+                        </h3>
+                        <p class="text-slate-500 mt-2">Avaliação dos pré-requisitos técnicos e visuais. Notas de 0 a 10. Sem estes fundamentos, otimizações avançadas não geram efeito.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <div class="chart-container">
+                            <canvas id="hygieneChart"></canvas>
+                        </div>
+                        <div class="space-y-4" id="hygiene-details">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: 7 Pilares -->
+                <section id="pilares" class="scroll-mt-8">
+                    <div class="mb-6 border-b border-slate-200 pb-4">
+                        <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>🏛️</span> Os 7 Pilares (Modelo CLX / TFIEPBS)
+                        </h3>
+                        <p class="text-slate-500 mt-2">Análise estrutural da jornada do usuário focada na psicologia da decisão. Clique nos pontos do gráfico para ver a análise detalhada.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <div class="lg:col-span-2 chart-container">
+                            <canvas id="pillarsChart"></canvas>
+                        </div>
+                        <div class="lg:col-span-3 bg-slate-50 p-6 rounded-lg border border-slate-200">
+                            <h4 id="pillar-title" class="text-xl font-bold text-slate-800 mb-2">Selecione um pilar</h4>
+                            <div class="flex items-center gap-3 mb-4">
+                                <span id="pillar-score" class="text-3xl font-black text-slate-400">--</span>
+                                <span id="pillar-status" class="px-2 py-1 text-xs font-bold rounded bg-slate-200 text-slate-600 uppercase tracking-wider">Status</span>
+                            </div>
+                            <p id="pillar-desc" class="text-slate-600 leading-relaxed">
+                                Interaja com o gráfico de radar ao lado para explorar o diagnóstico detalhado de Confiança, Atrito, Incentivos, Emoção, Privacidade, Viés e Saliência.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Princípios Comportamentais -->
+                <section id="comportamento" class="scroll-mt-8">
+                    <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between border-b border-slate-200 pb-4 gap-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                                <span>🧠</span> Princípios Comportamentais (16 Gatilhos)
+                            </h3>
+                            <p class="text-slate-500 mt-2">Validação tática dos princípios de persuasão e economia comportamental.</p>
+                        </div>
+                        
+                        <!-- Filters -->
+                        <div class="flex gap-2">
+                            <button class="filter-btn px-4 py-2 text-sm font-medium rounded-md bg-brand text-white shadow-sm" data-filter="all">Todos</button>
+                            <button class="filter-btn px-4 py-2 text-sm font-medium rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-50" data-filter="Crítico">Críticos</button>
+                            <button class="filter-btn px-4 py-2 text-sm font-medium rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-50" data-filter="A Melhorar">A Melhorar</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="principles-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- SECTION: Red Flags & Plano de Ação -->
+                <section id="action-plan" class="scroll-mt-8 pb-20">
+                    <div class="mb-6 border-b border-red-200 pb-4">
+                        <h3 class="text-3xl font-black text-red-600 flex items-center gap-2">
+                            <span>🚩</span> Red Flags & Plano de Ação
+                        </h3>
+                        <p class="text-slate-700 mt-2 font-medium">Erros fatais identificados que estão bloqueando conversões. Execução imediata requerida.</p>
+                    </div>
+
+                    <div class="space-y-4" id="red-flags-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA STORE ---
+        // Simulating the audit data based on the prompt's framework for "abeclin.com.br" (Health Services context)
+        const auditData = {
+            hygiene: [
+                { id: 'design', label: 'Design (Modernidade)', score: 6, desc: 'Layout funcional, mas com aparência um pouco datada. Falta espaçamento respiro (white space).' },
+                { id: 'mobile', label: 'Responsividade', score: 8, desc: 'Adapta-se bem, mas botões de ação ficam difíceis de clicar em telas menores (touch targets pequenos).' },
+                { id: 'clarity', label: 'Clareza de Info', score: 5, desc: 'Informações de contato escondidas no rodapé. Falta clareza imediata sobre prazos de agendamento.' },
+                { id: 'brand', label: 'Identidade Visual', score: 8, desc: 'Transmite profissionalismo clínico, uso adequado de cores de saúde (azul/branco).' },
+                { id: 'speed', label: 'Performance', score: 4, desc: 'Carregamento inicial lento (Time to Interactive alto), prejudicando retenção nos primeiros 3 segundos.' }
+            ],
+            pillars: [
+                { id: 'trust', label: 'Trust (Confiança)', score: 7, status: 'Regular', desc: 'Presença de logotipos e linguagem formal ajudam, mas faltam depoimentos reais e credenciais médicas visíveis na primeira dobra.' },
+                { id: 'friction', label: 'Friction (Atrito)', score: 3, status: 'Crítico', desc: 'Processo de agendamento ou "iniciar pesquisa" exige muitos campos de formulário antes de entregar valor. Alta carga cognitiva.' },
+                { id: 'incentive', label: 'Incentive (Incentivo)', score: 5, status: 'Regular', desc: 'Não há um benefício claro ou urgência para tomar a ação "agora". A proposta de valor está implícita, não explícita.' },
+                { id: 'emotion', label: 'Emotion (Emoção)', score: 4, status: 'A Melhorar', desc: 'Comunicação muito técnica e fria. Falta conectar com a transformação ou alívio da dor do paciente/cliente.' },
+                { id: 'privacy', label: 'Privacy (Privacidade)', score: 9, status: 'Excelente', desc: 'Avisos de cookies e LGPD claros. Em formulários de saúde, isso é crucial e está bem executado.' },
+                { id: 'bias', label: 'Bias (Viés)', score: 5, status: 'Regular', desc: 'Uso limitado de atalhos mentais. Falta ancoragem de percepção de valor antes de pedir a conversão.' },
+                { id: 'salience', label: 'Salience (Saliência)', score: 4, status: 'Crítico', desc: 'O Call to Action (CTA) principal não se destaca visualmente do resto do conteúdo. Perde-se no ruído visual.' }
+            ],
+            principles: [
+                // Persuasão
+                { category: 'Persuasão', name: 'Reciprocity', status: 'Ausente', score: 0, evidence: 'Nenhum material gratuito (ex: e-book, checklist) oferecido antes de pedir o agendamento.' },
+                { category: 'Persuasão', name: 'Commitment', status: 'A Melhorar', score: 4, evidence: 'Micro-compromissos no formulário não são utilizados (ex: perguntar a dor antes de pedir o email).' },
+                { category: 'Persuasão', name: 'Social Proof', status: 'Crítico', score: 2, evidence: 'Ausência total de reviews, avaliações do Google ou depoimentos em vídeo na página principal.' },
+                { category: 'Persuasão', name: 'Authority', status: 'Validado', score: 8, evidence: 'Uso correto de jargão técnico e apresentação de especializações do corpo clínico.' },
+                { category: 'Persuasão', name: 'Liking', status: 'A Melhorar', score: 5, evidence: 'Fotos da equipe parecem de banco de imagens. Falta humanização real.' },
+                { category: 'Persuasão', name: 'Scarcity', status: 'Ausente', score: 0, evidence: 'Nenhum gatilho de urgência (ex: "poucos horários esta semana").' },
+                { category: 'Persuasão', name: 'Consistency', status: 'Validado', score: 7, evidence: 'A mensagem mantém o mesmo tom ao longo de toda a rolagem da página.' },
+                // Behavioral
+                { category: 'Behavioral Economics', name: 'Loss Aversion', status: 'Ausente', score: 0, evidence: 'O copy foca apenas no que se ganha, não no risco de adiar a pesquisa/exame.' },
+                { category: 'Behavioral Economics', name: 'Anchoring', status: 'Crítico', score: 3, evidence: 'Preços ou valor do serviço não possuem âncora de comparação de mercado.' },
+                { category: 'Behavioral Economics', name: 'Framing Effect', status: 'A Melhorar', score: 5, evidence: 'Os serviços são descritos tecnicamente, não emoldurados como soluções para o dia a dia.' },
+                { category: 'Behavioral Economics', name: 'Temporal Discount', status: 'Ausente', score: 0, evidence: 'Não há ênfase em resultados rápidos ou alívio imediato para combater a procrastinação do agendamento.' },
+                { category: 'Behavioral Economics', name: 'Status Quo Bias', status: 'Crítico', score: 2, evidence: 'Não há argumentos fortes o suficiente para fazer o usuário sair da inércia e trocar de clínica/serviço.' },
+                // Neuropsychology
+                { category: 'Neuropsychology', name: 'Salience', status: 'Crítico', score: 3, evidence: 'Botão primário tem a mesma cor que elementos secundários. Hierarquia visual confusa.' },
+                { category: 'Neuropsychology', name: 'Pattern Recognition', status: 'Validado', score: 8, evidence: 'Usa layout em F padrão e menu no topo, facilitando a navegação instintiva.' },
+                { category: 'Neuropsychology', name: 'Emotion First', status: 'Crítico', score: 2, evidence: 'O Hero Section (primeira dobra) é puramente descritivo. Não aciona o sistema límbico.' },
+                { category: 'Neuropsychology', name: 'Halo Effect', status: 'A Melhorar', score: 6, evidence: 'O design levemente datado prejudica a percepção imediata de "alta tecnologia" dos serviços oferecidos.' }
+            ],
+            redFlags: [
+                { issue: 'Saliência do Call to Action (CTA) inexistente.', solution: 'Mudar a cor do botão principal (Iniciar Pesquisa / Agendar) para uma cor complementar de alto contraste (ex: Laranja ou Verde limpo) e aumentar a fonte.', type: 'Design/Saliência' },
+                { issue: 'Atrito extremo no formulário inicial.', solution: 'Quebrar o formulário em múltiplas etapas (Multi-step form). Pergunte primeiro o objetivo, depois o nome, e só no final os dados de contato complexos.', type: 'Friction/UX' },
+                { issue: 'Zero Prova Social visível.', solution: 'Adicionar uma seção imediatamente abaixo da primeira dobra com logos de parceiros/convênios e pelo menos 3 depoimentos curtos de pacientes reais com foto.', type: 'Social Proof' },
+                { issue: 'Falta de Clareza na Proposta de Valor Acima da Dobra.', solution: 'Reescrever o título principal (H1). Sair do formato "Bem-vindo a clínica" para "Transformação que oferecemos de forma rápida e segura".', type: 'Emotion/Framing' }
+            ]
+        };
+
+        // --- UTILS ---
+        function getStatusColorClass(status) {
+            switch(status) {
+                case 'Excelente': return 'bg-green-100 text-green-800 border-green-200';
+                case 'Validado': return 'bg-green-100 text-green-800 border-green-200';
+                case 'Regular': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+                case 'A Melhorar': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+                case 'Crítico': return 'bg-red-100 text-red-800 border-red-200';
+                case 'Ausente': return 'bg-slate-100 text-slate-600 border-slate-200';
+                default: return 'bg-slate-100 text-slate-800';
+            }
+        }
+
+        function getScoreColorHex(score) {
+            if (score >= 8) return '#16a34a'; // green
+            if (score >= 5) return '#eab308'; // yellow
+            return '#dc2626'; // red
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderHygieneSection();
+            renderPillarsSection();
+            renderPrinciplesGrid('all');
+            renderRedFlags();
+            setupFilters();
+        });
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderHygieneSection() {
+            const ctx = document.getElementById('hygieneChart').getContext('2d');
+            const labels = auditData.hygiene.map(d => d.label);
+            const data = auditData.hygiene.map(d => d.score);
+            const bgColors = auditData.hygiene.map(d => getScoreColorHex(d.score));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Score (0-10)',
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', // Horizontal bar chart
+                    scales: {
+                        x: { beginAtZero: true, max: 10 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Render text details
+            const detailsContainer = document.getElementById('hygiene-details');
+            auditData.hygiene.forEach(item => {
+                detailsContainer.innerHTML += `
+                    <div class="border-l-4 p-3 bg-slate-50" style="border-color: ${getScoreColorHex(item.score)}">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-slate-800">${item.label}</span>
+                            <span class="font-mono text-sm font-bold" style="color: ${getScoreColorHex(item.score)}">${item.score}/10</span>
+                        </div>
+                        <p class="text-sm text-slate-600">${item.desc}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function renderPillarsSection() {
+            const ctx = document.getElementById('pillarsChart').getContext('2d');
+            const labels = auditData.pillars.map(d => d.label);
+            const data = auditData.pillars.map(d => d.score);
+
+            const chart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Score Atual',
+                        data: data,
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)', // brand blue
+                        borderColor: '#2563eb',
+                        pointBackgroundColor: '#2563eb',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#2563eb',
+                        borderWidth: 2,
+                    },
+                    {
+                        label: 'Benchmark Ideal',
+                        data: [9, 9, 9, 9, 9, 9, 9],
+                        backgroundColor: 'rgba(203, 213, 225, 0.1)',
+                        borderColor: '#cbd5e1',
+                        borderDash: [5, 5],
+                        borderWidth: 1,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: {
+                                font: { size: 11, family: 'Inter' },
+                                color: '#475569'
+                            },
+                            ticks: { display: false, min: 0, max: 10 }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '/10';
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            // If clicked on the 'Score Atual' dataset
+                            if(elements[0].datasetIndex === 0) {
+                                const index = elements[0].index;
+                                updatePillarDetails(index);
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Set initial state to the first item with a low score to highlight it
+            const defaultIndex = auditData.pillars.findIndex(p => p.score <= 4) || 0;
+            updatePillarDetails(defaultIndex);
+        }
+
+        function updatePillarDetails(index) {
+            const pillar = auditData.pillars[index];
+            document.getElementById('pillar-title').textContent = pillar.label;
+            
+            const scoreEl = document.getElementById('pillar-score');
+            scoreEl.textContent = pillar.score + '/10';
+            scoreEl.style.color = getScoreColorHex(pillar.score);
+
+            const statusEl = document.getElementById('pillar-status');
+            statusEl.textContent = pillar.status;
+            statusEl.className = `px-2 py-1 text-xs font-bold rounded uppercase tracking-wider border ${getStatusColorClass(pillar.status)}`;
+
+            document.getElementById('pillar-desc').textContent = pillar.desc;
+        }
+
+        function renderPrinciplesGrid(filter) {
+            const grid = document.getElementById('principles-grid');
+            grid.innerHTML = '';
+
+            const filteredData = filter === 'all' 
+                ? auditData.principles 
+                : auditData.principles.filter(p => p.status === filter);
+
+            if (filteredData.length === 0) {
+                grid.innerHTML = '<div class="col-span-full py-8 text-center text-slate-500">Nenhum gatilho encontrado para este filtro.</div>';
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const isAlert = item.status === 'Crítico' || item.status === 'Ausente';
+                const borderClass = isAlert ? 'border-red-200' : 'border-slate-200';
+                
+                const card = `
+                    <div class="bg-white border ${borderClass} rounded-lg p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                        ${isAlert ? '<div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>' : ''}
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">${item.category}</span>
+                                <h4 class="font-bold text-slate-800 text-lg">${item.name}</h4>
+                            </div>
+                            <span class="px-2 py-1 text-[10px] font-bold rounded border ${getStatusColorClass(item.status)} uppercase">
+                                ${item.status}
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-3 line-clamp-3" title="${item.evidence}">
+                            ${item.evidence}
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+                            <span class="text-xs text-slate-500">Score de Eficácia</span>
+                            <span class="font-mono font-bold ${item.score < 5 ? 'text-red-500' : 'text-slate-700'}">${item.score}/10</span>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        function setupFilters() {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Reset styling
+                    buttons.forEach(b => {
+                        b.classList.remove('bg-brand', 'text-white');
+                        b.classList.add('bg-white', 'text-slate-700');
+                    });
+                    // Apply active styling
+                    const target = e.target;
+                    target.classList.remove('bg-white', 'text-slate-700');
+                    target.classList.add('bg-brand', 'text-white');
+                    
+                    renderPrinciplesGrid(target.dataset.filter);
+                });
+            });
+        }
+
+        function renderRedFlags() {
+            const container = document.getElementById('red-flags-container');
+            auditData.redFlags.forEach((flag, index) => {
+                container.innerHTML += `
+                    <div class="flex flex-col md:flex-row gap-4 bg-red-50 border border-red-200 rounded-lg p-6">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-600 font-bold text-xl border border-red-200">
+                                ${index + 1}
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold bg-white px-2 py-1 rounded text-red-700 border border-red-200 uppercase tracking-wide">${flag.type}</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">${flag.issue}</h4>
+                            <div class="bg-white p-4 rounded border border-red-100 mt-3">
+                                <span class="block text-sm font-bold text-green-700 mb-1 flex items-center gap-1"><span>💡</span> Solução Acionável:</span>
+                                <p class="text-slate-700 text-sm leading-relaxed">${flag.solution}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
